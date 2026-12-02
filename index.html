@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="AI Кодер">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0f0f13">
-<title>AI Кодер 1.15 · IDE</title>
+<title>AI Кодер 1.16 · IDE</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#090d16;--bg-soft:#101827;--panel:#131e30;--border:#223149;--text:#e8eef8;--muted:#8b9ab2;--accent:#58a6ff;--accent-2:#347bd1;--danger:#ff6b78;--ok:#4ade80;--glow:rgba(88,166,255,.16)}
@@ -294,7 +294,7 @@ header,.tabs{background:#090909;border-color:#242424}
 <header>
   <div class="hdr-left">
     <button class="hdr-btn" id="menuBtn" data-ic="menu"></button>
-    <div style="display:flex;flex-direction:column;gap:2px"><h1 id="currentChatTitle">AI Кодер</h1><span style="font-size:10px;color:#7f9abb;letter-spacing:1.1px">MOBILE IDE · 1.14</span></div>
+    <div style="display:flex;flex-direction:column;gap:2px"><h1 id="currentChatTitle">AI Кодер</h1><span style="font-size:10px;color:#7f9abb;letter-spacing:1.1px">MOBILE IDE · 1.16</span></div>
   </div>
   <button class="hdr-btn" id="settingsBtn" data-ic="settings"></button>
 </header>
@@ -390,6 +390,16 @@ header,.tabs{background:#090909;border-color:#242424}
   </div>
   <div id="settingsMainPane" class="settings-pane active">
 
+  <div class="section" id="appUpdateSection">
+    <h3>Обновление приложения · 1.16</h3>
+    <p class="hint">Только для браузерной версии, включая сайт на экране «Домой» iPhone.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn-primary" id="checkAppUpdateBtn" type="button">Проверить обновление</button>
+      <button class="btn-secondary" id="reloadAppBtn" type="button">Обновить страницу</button>
+    </div>
+    <p id="appUpdateStatus" class="hint" aria-live="polite" style="margin-top:9px;white-space:pre-wrap">Текущая версия: 1.16. Проверка обновлений доступна для браузерной версии сайта.</p>
+    <button class="btn-primary" id="installAppUpdateBtn" type="button" style="display:none;margin-top:8px">Установить обновление</button>
+  </div>
 
   <div class="section">
     <h3>Отображение ошибок</h3>
@@ -441,7 +451,7 @@ header,.tabs{background:#090909;border-color:#242424}
   </div>
   <div id="settingsDevPane" class="settings-pane">
     <div class="section">
-      <h3>Меню разработчика · 1.15</h3>
+      <h3>Меню разработчика · 1.16</h3>
       <p class="hint">Раздел для приглашённых разработчиков. Вход осуществляется по общему паролю. GitHub-токен вводится только на время текущего сеанса и не сохраняется в браузере.</p>
       <div id="devLockLogin">
         <p><b>Вход для приглашённых разработчиков</b></p>
@@ -476,7 +486,7 @@ header,.tabs{background:#090909;border-color:#242424}
       <p><b>Чат — обычный ИИ.</b> Здесь можно задавать вопросы по программированию, просить объяснить ошибки и непонятный код, обсуждать подходы, а также брать идеи и советы для написания своих проектов. Это режим для общения и планирования, а не только для генерации готовых файлов.</p>
       <p><b>Code — редактор.</b> Здесь можно вручную писать и редактировать код, копировать его, сохранять HTML-файл и запускать результат во встроенном окне предпросмотра.</p>
       <p><b>Code AI — ИИ-разработка.</b> Попроси ИИ создать проект или изменить существующий код. В разделе есть редактор, список файлов проекта, просмотр изменений, история, проверка кода, запуск и скачивание результата.</p>
-      <p><b>Настройки.</b> Здесь добавляются API-ключи, выбирается режим переключения ключей и задаётся системный промпт — дополнительные постоянные инструкции для обычного чата.</p><p><b>Меню разработчика.</b> Закрытый локальным паролем интерфейс для публикации HTML-файла в GitHub. Для работы нужен GitHub-токен с правом Contents: Read and write.</p>
+      <p><b>Настройки.</b> Здесь добавляются API-ключи, выбирается режим переключения ключей, задаётся системный промпт и проверяются обновления браузерной версии.</p><p><b>Меню разработчика.</b> Закрытый локальным паролем интерфейс для публикации HTML-файла в GitHub. Для работы нужен GitHub-токен с правом Contents: Read and write.</p>
     </div>
     <div class="guide-card">
       <h4>Где получить API-ключ</h4>
@@ -957,6 +967,59 @@ document.getElementById('settingsMainBtn').onclick=()=>activateSettingsPane('Mai
 document.getElementById('settingsGuideBtn').onclick=()=>activateSettingsPane('Guide');
 document.getElementById('settingsDevBtn').onclick=()=>{activateSettingsPane('Dev');initDevGate();};
 
+
+
+// ===== ОБНОВЛЕНИЕ БРАУЗЕРНОЙ ВЕРСИИ =====
+const APP_VERSION='1.16';
+const APP_LIVE_URL='https://maximvelkov9-ctrl.github.io/Ai-/';
+let appUpdateTargetUrl='';
+function parseAppVersion(html){
+  const m=String(html||'').match(/<title[^>]*>\s*AI\s*Кодер\s+(\d+(?:\.\d+)+)/i) || String(html||'').match(/MOBILE IDE\s*[·|]\s*(\d+(?:\.\d+)+)/i);
+  return m?m[1]:'';
+}
+function compareAppVersions(a,b){
+  const aa=String(a).split('.').map(Number),bb=String(b).split('.').map(Number);
+  for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x!==y)return x-y;}return 0;
+}
+const checkAppUpdateBtn=document.getElementById('checkAppUpdateBtn');
+const reloadAppBtn=document.getElementById('reloadAppBtn');
+const installAppUpdateBtn=document.getElementById('installAppUpdateBtn');
+const appUpdateStatus=document.getElementById('appUpdateStatus');
+function isSupportedBrowserSite(){return location.protocol==='https:' && location.hostname==='maximvelkov9-ctrl.github.io' && location.pathname.toLowerCase().startsWith('/ai-/');}
+if(checkAppUpdateBtn)checkAppUpdateBtn.onclick=async()=>{
+  if(!isSupportedBrowserSite()){
+    appUpdateStatus.textContent='Эта функция работает только в браузерной версии AI Кодера на GitHub Pages. Открой сайт по обычной ссылке и добавь его на экран «Домой», если хочешь запускать как приложение.';
+    installAppUpdateBtn.style.display='none';return;
+  }
+  checkAppUpdateBtn.disabled=true;checkAppUpdateBtn.textContent='Проверяю…';installAppUpdateBtn.style.display='none';
+  try{
+    const checkUrl=APP_LIVE_URL+'index.html?version_check='+Date.now();
+    const response=await fetch(checkUrl,{method:'GET',cache:'no-store',credentials:'same-origin'});
+    if(!response.ok)throw new Error('Сайт вернул HTTP '+response.status);
+    const html=await response.text();const remoteVersion=parseAppVersion(html);
+    if(!remoteVersion)throw new Error('Не удалось определить версию опубликованного сайта.');
+    if(compareAppVersions(remoteVersion,APP_VERSION)>0){
+      appUpdateTargetUrl=APP_LIVE_URL+'?update='+Date.now();
+      appUpdateStatus.textContent='Доступно обновление: '+remoteVersion+' (установлена '+APP_VERSION+'). Нажми «Установить обновление».';
+      installAppUpdateBtn.style.display='block';
+    }else{
+      appUpdateStatus.textContent='У тебя актуальная версия '+APP_VERSION+'. На сайте опубликована версия '+remoteVersion+'.';
+      appUpdateTargetUrl='';
+    }
+  }catch(e){appUpdateStatus.textContent='Не удалось проверить обновление: '+(e.message||'ошибка сети')+'. Проверь подключение к интернету и попробуй ещё раз.';}
+  finally{checkAppUpdateBtn.disabled=false;checkAppUpdateBtn.textContent='Проверить обновление';}
+};
+if(installAppUpdateBtn)installAppUpdateBtn.onclick=()=>{
+  if(!appUpdateTargetUrl)return;
+  appUpdateStatus.textContent='Открываю последнюю опубликованную версию…';
+  // Переход на тот же адрес с новым параметром заставляет браузер запросить свежую страницу;
+  // данные localStorage/IndexedDB при этом не очищаются.
+  location.replace(appUpdateTargetUrl);
+};
+if(reloadAppBtn)reloadAppBtn.onclick=()=>{
+  if(isSupportedBrowserSite())location.replace(APP_LIVE_URL+'?refresh='+Date.now());
+  else location.reload();
+};
 
 
 async function updateStorageStatus(){
