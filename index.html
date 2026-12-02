@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="AI Кодер">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0f0f13">
-<title>AI Кодер · IDE</title>
+<title>AI Кодер 1.15 · IDE</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#090d16;--bg-soft:#101827;--panel:#131e30;--border:#223149;--text:#e8eef8;--muted:#8b9ab2;--accent:#58a6ff;--accent-2:#347bd1;--danger:#ff6b78;--ok:#4ade80;--glow:rgba(88,166,255,.16)}
@@ -97,6 +97,8 @@ header h1{font-size:16px;font-weight:600}
 .guide-card li{margin:5px 0}
 .guide-links a{color:#93c5fd;text-decoration:underline}
 #storageStatus{margin:10px 0}
+.storage-important{color:#ff626d;background:rgba(255,55,70,.09);border:1px solid rgba(255,75,85,.48);border-left:4px solid #ff4658;border-radius:10px;padding:12px;margin:10px 0;font-size:13px;line-height:1.55}
+.storage-important b{color:#ff4658;font-size:14px;letter-spacing:.3px}
 .key-card{background:var(--bg-soft);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px}
 .key-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .key-name{font-weight:600;font-size:14px}
@@ -439,7 +441,7 @@ header,.tabs{background:#090909;border-color:#242424}
   </div>
   <div id="settingsDevPane" class="settings-pane">
     <div class="section">
-      <h3>Меню разработчика · 1.12</h3>
+      <h3>Меню разработчика · 1.15</h3>
       <p class="hint">Раздел для приглашённых разработчиков. Вход осуществляется по общему паролю. GitHub-токен вводится только на время текущего сеанса и не сохраняется в браузере.</p>
       <div id="devLockLogin">
         <p><b>Вход для приглашённых разработчиков</b></p>
@@ -507,12 +509,17 @@ header,.tabs{background:#090909;border-color:#242424}
     </div>
     <div class="guide-card">
       <h4>Сохранение данных</h4>
+      <div class="storage-important"><b>ВАЖНО!</b> Эта инструкция относится только к тем, кто использует AI Кодер через браузер (например, Safari или Chrome), в том числе через GitHub Pages. Чтобы не потерять сохранения: всегда открывай приложение по тому же адресу и в том же браузере; не очищай историю и данные сайтов/данные веб-сайтов для этого адреса; не используй приватный режим; перед очисткой браузера, сменой устройства или переустановкой браузера скачай резервную копию кнопкой ниже. Не удаляй данные сайта, даже если обновляешь сам HTML-файл. При обычном обновлении приложения по прежнему адресу сохранения должны остаться.
+      <br><br>Сохранения находятся отдельно на устройстве каждого пользователя: другие пользователи их не видят, а автоматической синхронизации между устройствами нет. Очистка данных сайта, приватный режим, другой браузер или другое устройство могут означать отсутствие старых сохранений.</div>
       <p>Чаты, настройки и проекты сохраняются локально на устройстве. Для браузерной версии включено дополнительное хранилище IndexedDB и запрос постоянного хранения. Браузер сам определяет квоту; если её не хватает, приложение покажет системное окно ошибки. APK тоже использует лимиты устройства/WebView, но при правильной Android-обёртке можно подключить отдельную файловую систему.</p>
       <p><b>Важно:</b> гарантировать буквально неограниченную память невозможно. Реальный объём ограничивается свободным местом устройства, квотой браузера или WebView и настройками APK-оболочки. При удалении приложения или очистке его данных локальные проекты могут исчезнуть.</p>
       <p>Для надёжности регулярно сохраняй скачанные копии проектов. Если APK-конвертер позволяет настраивать WebView, включи постоянное хранение данных и не очищай данные приложения при запуске.</p>
       <div id="storageStatus" class="hint">Проверка доступного хранилища…</div>
       <p class="hint"><b>Скачивание файлов:</b> HTML/TXT можно сохранять на Android и iPhone. В Android APK для прямой записи в «Загрузки» нужна поддержка загрузок в WebView или нативный мост. На iPhone HTML открывает системное меню «Поделиться» — выбери «Сохранить в Файлы»; обычная HTML-страница не может незаметно записывать файлы в память iPhone.</p>
       <button class="btn-primary" id="exportBackupBtn" type="button">Скачать резервную копию данных</button>
+      <input id="importBackupFile" type="file" accept=".json,application/json" style="display:none">
+      <button class="btn-secondary" id="importBackupBtn" type="button" style="margin-top:8px">Восстановить из резервной копии</button>
+      <p class="hint">Восстановление добавит данные из выбранной копии в локальное хранилище этого браузера. После импорта перезагрузи приложение.</p>
     </div>
   </div>
   </div>
@@ -960,6 +967,8 @@ async function updateStorageStatus(){
 }
 const exportBackupBtn=document.getElementById('exportBackupBtn');
 if(exportBackupBtn)exportBackupBtn.onclick=async()=>{try{const entries=await idbGetAll();const merged=new Map(entries);for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!==null)merged.set(k,localStorage.getItem(k));}for(const [k,v] of aicMemoryCache)merged.set(k,v);const blob=new Blob([JSON.stringify({app:'AI Кодер',backupVersion:2,createdAt:new Date().toISOString(),storage:'IndexedDB + localStorage',data:[...merged]},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ai-coder-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Резервная копия скачана');}catch(e){showCmdError('BACKUP ERROR',e.message||'Не удалось создать резервную копию');}};
+const importBackupBtn=document.getElementById('importBackupBtn'),importBackupFile=document.getElementById('importBackupFile');
+if(importBackupBtn&&importBackupFile){importBackupBtn.onclick=()=>importBackupFile.click();importBackupFile.onchange=async()=>{const file=importBackupFile.files&&importBackupFile.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text());if(!parsed||parsed.app!=='AI Кодер'||!Array.isArray(parsed.data))throw new Error('Файл не похож на резервную копию AI Кодера.');if(!(await uiConfirm('Восстановить '+parsed.data.length+' записей из резервной копии? Текущие записи с такими же ключами будут заменены.')))return;for(const pair of parsed.data){if(!Array.isArray(pair)||pair.length!==2||typeof pair[0]!=='string'||typeof pair[1]!=='string')continue;localStorage.setItem(pair[0],pair[1]);}toast('Данные восстановлены. Перезагрузи приложение.');}catch(e){showCmdError('RESTORE ERROR',e.message||'Не удалось восстановить резервную копию');}finally{importBackupFile.value='';}};}
 
 
 // ===== МЕНЮ РАЗРАБОТЧИКА / GITHUB PUBLISH =====
