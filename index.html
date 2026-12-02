@@ -74,6 +74,7 @@ header h1{font-size:16px;font-weight:600}
 #cmdErrorClose:active{background:#b91c1c}
 #cmdErrorContent{padding:10px 12px 12px;font-size:12px;line-height:1.5;overflow:auto;max-height:calc(min(48vh,360px) - 31px);white-space:pre-wrap;overflow-wrap:anywhere;color:#f0f0f0}
 #cmdErrorContent .cmd-prompt{color:#8ee28e}
+.ai-provider-status{font-size:10px;line-height:1.2;color:rgba(91,205,145,.78);letter-spacing:.25px;padding:5px 2px 0;min-height:17px;flex-shrink:0;user-select:none}
 #chatInputArea,#codeAiInputArea{display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--border);flex-shrink:0;align-items:flex-end}
 .icon-btn{background:var(--border);color:var(--text);border:none;border-radius:10px;width:44px;height:44px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 .icon-btn svg{width:20px;height:20px}
@@ -291,7 +292,7 @@ header,.tabs{background:#090909;border-color:#242424}
 <header>
   <div class="hdr-left">
     <button class="hdr-btn" id="menuBtn" data-ic="menu"></button>
-    <div style="display:flex;flex-direction:column;gap:2px"><h1 id="currentChatTitle">AI Кодер</h1><span style="font-size:10px;color:#7f9abb;letter-spacing:1.1px">MOBILE IDE · 1.12</span></div>
+    <div style="display:flex;flex-direction:column;gap:2px"><h1 id="currentChatTitle">AI Кодер</h1><span style="font-size:10px;color:#7f9abb;letter-spacing:1.1px">MOBILE IDE · 1.14</span></div>
   </div>
   <button class="hdr-btn" id="settingsBtn" data-ic="settings"></button>
 </header>
@@ -305,6 +306,7 @@ header,.tabs{background:#090909;border-color:#242424}
 <div id="chat" class="tab-content active">
   <div id="chatMessages"></div>
   <div id="attachmentsPreview"></div>
+  <div id="chatProviderStatus" class="ai-provider-status">● AI Coder · ожидание выбора ИИ</div>
   <div id="chatInputArea">
     <button class="icon-btn" id="attachBtn" title="Прикрепить файл" data-ic="clip"></button>
     <input type="file" id="fileInput" multiple style="display:none">
@@ -325,6 +327,7 @@ header,.tabs{background:#090909;border-color:#242424}
 
 <div id="codeAi" class="tab-content codeai-screen">
   <div id="codeAiMessages"></div>
+  <div id="codeAiProviderStatus" class="ai-provider-status">● AI Coder · ожидание выбора ИИ</div>
   <div class="codeai-compact-input" id="codeAiInputArea">
     <textarea id="codeAiInput" placeholder="введите запрос" rows="1"></textarea>
     <button id="codeAiSendBtn" data-ic="send" aria-label="Отправить запрос"></button>
@@ -398,6 +401,11 @@ header,.tabs{background:#090909;border-color:#242424}
       <button id="modeManual">Вручную</button>
     </div>
     <p class="hint">Авто: сначала пробует все подключённые API-ключи по порядку, затем бесплатные провайдеры. Вручную: сначала выбранный ключ, затем бесплатные резервные провайдеры.</p>
+  </div>
+  <div class="section">
+    <h3>Умное переключение ИИ</h3>
+    <label class="fallback-option"><input type="checkbox" id="confirmModelSwitch" checked> Спрашивать перед сменой ИИ</label>
+    <p class="hint">Если основной провайдер не отвечает, приложение покажет следующий резервный ИИ и спросит разрешение. Если отключить настройку — переключение будет происходить автоматически.</p>
   </div>
   <div class="section">
     <h3>Бесплатные резервные ИИ</h3>
@@ -526,12 +534,13 @@ header,.tabs{background:#090909;border-color:#242424}
         <option value="openai">OpenAI</option>
         <option value="anthropic">Anthropic (Claude)</option>
         <option value="deepseek">DeepSeek</option>
-        <option value="openrouter">OpenRouter</option>
-        <option value="gemini">Google Gemini</option>
+        <option value="openrouter">OpenRouter (есть бесплатные модели :free)</option>
+        <option value="gemini">Google Gemini (есть бесплатный тариф по API)</option>
         <option value="mistral">Mistral</option>
         <option value="xai">xAI (Grok)</option>
         <option value="together">Together</option>
         <option value="cerebras">Cerebras</option>
+        <option value="nvidia">NVIDIA NIM (бесплатный лимит для разработки)</option>
         <option value="kilo">Kilo Gateway (нужен API-ключ)</option>
         <option value="jarvis">JarvisClaw (бесплатно, без ключа)</option>
         <option value="ovh">OVHcloud AI Endpoints (без ключа, 2 запроса/мин)</option>
@@ -672,6 +681,7 @@ delete settings.freeFallback.kilo; // Kilo больше не считается 
 if (!settings.switchMode) settings.switchMode = 'auto';
 if (!settings.systemPrompt) settings.systemPrompt = '';
 if (settings.hideTopErrorWindow === undefined) settings.hideTopErrorWindow = false;
+if (settings.confirmModelSwitch === undefined) settings.confirmModelSwitch = true;
 
 let chatsStore = loadJSON(STORE_CHATS, null);
 if (!chatsStore || !Array.isArray(chatsStore.chats) || !chatsStore.chats.length) {
@@ -807,6 +817,7 @@ const PROVIDERS = {
   xai:        { name: 'xAI',           baseURL: 'https://api.x.ai/v1', model: '' },
   together:   { name: 'Together',      baseURL: 'https://api.together.xyz/v1', model: '' },
   cerebras:   { name: 'Cerebras',      baseURL: 'https://api.cerebras.ai/v1', model: '' },
+  nvidia:     { name: 'NVIDIA NIM',    baseURL: 'https://integrate.api.nvidia.com/v1', model: '' },
   kilo:       { name: 'Kilo Gateway',  baseURL: 'https://ai-gateway.kilo.ai/api/v1', model: 'kilo-auto/free' },
   jarvis:     { name: 'JarvisClaw Free', baseURL: 'https://api.jarvisclaw.ai/v1', model: 'auto/free' },
   ovh:        { name: 'OVHcloud AI',   baseURL: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1', model: 'gpt-oss-120b' },
@@ -833,6 +844,7 @@ function detectProvider(apiKey, forced) {
   if (k.startsWith('AIza')) return { ...PROVIDERS.gemini, id: 'gemini' };
   if (k.startsWith('xai-')) return { ...PROVIDERS.xai, id: 'xai' };
   if (k.startsWith('csk-')) return { ...PROVIDERS.cerebras, id: 'cerebras' };
+  if (k.startsWith('nvapi-')) return { ...PROVIDERS.nvidia, id: 'nvidia' };
   if (k.startsWith('sk_')) return { ...PROVIDERS.pollinations, id: 'pollinations' };
   if (k.startsWith('sk-proj-')) return { ...PROVIDERS.openai, id: 'openai' };
   return null;
@@ -884,7 +896,7 @@ async function resolveProvider(apiKey, forced, customURL) {
   }
   const byPrefix = detectProvider(apiKey, forced);
   if (byPrefix) return byPrefix;
-  if (['kilo','jarvis','ovh','aihorde'].includes(forced)) return { ...PROVIDERS[forced], id: forced };
+  if (['kilo','jarvis','ovh','aihorde','nvidia'].includes(forced)) return { ...PROVIDERS[forced], id: forced };
   const cands = Object.entries(PROVIDERS).map(([id, p]) => ({ ...p, id }));
   try {
     return await Promise.any(cands.map(async p => { await fetchModelList(p, apiKey, 6000); return p; }));
@@ -1132,6 +1144,8 @@ function renderModeButtons() {
 }
 document.getElementById('modeAuto').onclick = () => { settings.switchMode = 'auto'; saveJSON(STORE_SETTINGS, settings); renderModeButtons(); renderKeyList(); };
 document.getElementById('modeManual').onclick = () => { settings.switchMode = 'manual'; saveJSON(STORE_SETTINGS, settings); renderModeButtons(); renderKeyList(); };
+const confirmModelSwitchEl=document.getElementById('confirmModelSwitch');
+if(confirmModelSwitchEl){confirmModelSwitchEl.checked=settings.confirmModelSwitch!==false;confirmModelSwitchEl.addEventListener('change',()=>{settings.confirmModelSwitch=confirmModelSwitchEl.checked;saveJSON(STORE_SETTINGS,settings);toast(confirmModelSwitchEl.checked?'Подтверждение переключения включено':'Автопереключение включено');});}
 function renderFallbackSettings(){
   const map={jarvis:'fallbackJarvis',ovh:'fallbackOvh',aihorde:'fallbackHorde'};
   for(const [key,id] of Object.entries(map)){const el=document.getElementById(id);if(el)el.checked=settings.freeFallback[key]!==false;}
@@ -1182,6 +1196,7 @@ function updateProviderHint() {
   else if(fProvider.value==='ovh')detectedProviderHint.textContent='Анонимный доступ без ключа: до 2 запросов в минуту на IP и модель. Для кода используется gpt-oss-120b.';
   else if(fProvider.value==='aihorde')detectedProviderHint.textContent='Ключ необязателен: без него используется анонимный ключ 0000000000 с низшим приоритетом очереди.';
   else if(fProvider.value==='pollinations')detectedProviderHint.textContent='Нужен пользовательский секретный ключ sk_ от Pollinations Pay; запросы могут расходовать баланс. Анонимной генерации текста сейчас нет.';
+  else if(fProvider.value==='nvidia')detectedProviderHint.textContent='Нужен API-ключ NVIDIA (nvapi-...). У NVIDIA NIM есть бесплатный лимит для разработки; доступность и лимиты зависят от модели и аккаунта. Модель можно выбрать автоматически или указать вручную.';
   else detectedProviderHint.textContent = p ? `Будет использован: ${p.name} · ${p.baseURL}` : 'Определю провайдера по ключу при сохранении.';
 }
 fApiKey.addEventListener('input', updateProviderHint);
@@ -1355,7 +1370,7 @@ function buildCrossChatSummary() {
 
 function buildApiMessages() {
   const result = [], chat = getCurrentChat(), cross = buildCrossChatSummary();
-  let sys = '';
+  let sys = 'Ты — AI Coder, встроенный ИИ-помощник приложения AI Coder. Представляйся пользователю как AI Coder, не называй себя именем модели или провайдера без прямого вопроса. Сохраняй свои реальные возможности и не утверждай, что являешься другой конкретной моделью.\n\n';
   if (cross) sys += cross + '\n\n';
   if (settings.systemPrompt) sys += settings.systemPrompt;
   if (sys) result.push({ role: 'system', content: sys });
@@ -1395,6 +1410,17 @@ function pickKeyOrder() {
   if(!order.length)return {err:['Нет доступных ИИ-провайдеров','Добавь API-ключ или включи бесплатные резервные провайдеры в настройках.']};
   return {order,primaryCount:primary.length};
 }
+function providerStatusText(key, codeMode=false) {
+  if (!key) return '● AI Coder · ИИ не выбран';
+  const model = codeMode && key.codeModel ? key.codeModel : (key.model || 'автовыбор модели');
+  return '● AI Coder · ' + (key.name || key.providerId || 'ИИ') + ' · ' + model;
+}
+function refreshProviderStatuses(chatKey=null, codeKey=null) {
+  const pk = pickKeyOrder(); const predicted = !pk.err && pk.order[0] ? pk.order[0] : null;
+  const c = document.getElementById('chatProviderStatus'), a = document.getElementById('codeAiProviderStatus');
+  if(c) c.textContent = providerStatusText(chatKey || predicted);
+  if(a) a.textContent = providerStatusText(codeKey || predicted, true);
+}
 const keyErrText = (key, err) => `${err.message}\n\nПровайдер: ${key.name}\nBase URL: ${key.baseURL}\nМодель: ${key.model}`;
 
 // ===== ОТПРАВКА (чат) =====
@@ -1417,19 +1443,25 @@ async function sendMessage() {
 
   const messages = buildApiMessages();
   isGenerating = true; sendBtn.disabled = true;
-  const failures=[];let completed=false;
+  const failures=[];let completed=false, cancelledSwitch=false;
   for (let i=0;i<pk.order.length;i++) {
-    const key=pk.order[i];const live=makeLive(chatMessagesEl);
+    const key=pk.order[i];
+    if(i>=(pk.primaryCount||0) && settings.confirmModelSwitch!==false){
+      const accepted=await uiConfirm('Основной ИИ недоступен. Переключиться на резервный сервис «'+key.name+'» · '+(key.model||'автовыбор модели')+'?');
+      if(!accepted){cancelledSwitch=true;break;}
+    }
+    refreshProviderStatuses(key,null);const live=makeLive(chatMessagesEl);
     try {
       const out=await callAPI(key,messages,live.update);
-      live.remove();addMessage('assistant',out);completed=true;
+      live.remove();refreshProviderStatuses(key,null);addMessage('assistant',out);completed=true;
       if(i>=(pk.primaryCount||0))toast('Переключено на резерв: '+key.name,3500);
       break;
     } catch(err) {
       live.remove();console.error('callAPI',key.name,err);failures.push(keyErrText(key,err));
     }
   }
-  if(!completed)addErrorMessage('Все ИИ-провайдеры недоступны',failures.slice(-5).join('\n\n')||'Проверь подключение и настройки провайдеров.');
+  if(!completed && !cancelledSwitch)addErrorMessage('Все ИИ-провайдеры недоступны',failures.slice(-5).join('\n\n')||'Проверь подключение и настройки провайдеров.');
+  if(cancelledSwitch)toast('Переключение отменено. Запрос не отправлен резервному ИИ.');
   isGenerating = false; sendBtn.disabled = false;
 }
 
@@ -1597,7 +1629,7 @@ function renderCodeAiHistory() {
 }
 
 function buildCodeAiApiMessages() {
-  const result = [{ role: 'system', content: CODEAI_SYSTEM_PROMPT }];
+  const result = [{ role: 'system', content: 'Ты — AI Coder, встроенный ИИ-разработчик приложения AI Coder. Представляйся как AI Coder. Не называй внутреннее имя модели или провайдера без прямого вопроса; не выдумывай возможностей.\n\n' + CODEAI_SYSTEM_PROMPT }];
   const cur = codeAiEditor.value || '';
   const fileList = Object.keys(projectFiles || {}).map(n=>' - '+n).join('\n');
   result.push({role:'system',content:'Текущий файл: '+activeFile+'\nФайлы проекта:\n'+(fileList||' - index.html')+'\nРаботай с содержимым активного файла, не стирай и не переписывай остальные файлы.'});
@@ -1642,7 +1674,7 @@ async function sendCodeAiMessage(custom) {
   snapshot('перед запросом к ИИ');
   let success = false;const failures=[];
   for (let keyIndex=0;keyIndex<pk.order.length;keyIndex++) {
-    const key=pk.order[keyIndex];
+    const key=pk.order[keyIndex];refreshProviderStatuses(null,key);
     const live = makeLive(codeAiMessagesEl, true);
     const k2 = key.codeModel ? { ...key, model: key.codeModel } : key;
     try {
@@ -1653,7 +1685,7 @@ async function sendCodeAiMessage(custom) {
           if (pc) { codeAiEditor.value = pc; codeAiEditor.scrollTop = codeAiEditor.scrollHeight; }
         }
       });
-      live.remove();
+      live.remove();refreshProviderStatuses(null,key);
       const parsed = parseCodeAiResponse(raw);
       codeAiEditor.value = before;
       if (parsed.code) stageAIChange(parsed.code, parsed.mode);
@@ -1919,7 +1951,7 @@ window.addEventListener('unhandledrejection', e => {
 });
 
 // ===== СТАРТ =====
-renderChatList(); renderChat(); updateChatTitle(); renderKeyList(); renderModeButtons(); renderCodeAiHistory(); renderProjectBar(); loadProjectFiles();
+renderChatList(); renderChat(); updateChatTitle(); refreshProviderStatuses(); renderKeyList(); renderModeButtons(); renderCodeAiHistory(); renderProjectBar(); loadProjectFiles();
 if (settings.switchMode === 'manual' && !currentKeyId) {
   const first = keys.find(k => k.active); if (first) currentKeyId = first.id;
 }
