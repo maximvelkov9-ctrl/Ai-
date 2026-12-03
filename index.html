@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="AI Кодер">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0f0f13">
-<title>AI Кодер 1.16 · IDE</title>
+<title>AI Кодер 1.20 · IDE</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#090d16;--bg-soft:#101827;--panel:#131e30;--border:#223149;--text:#e8eef8;--muted:#8b9ab2;--accent:#58a6ff;--accent-2:#347bd1;--danger:#ff6b78;--ok:#4ade80;--glow:rgba(88,166,255,.16)}
@@ -203,8 +203,8 @@ header h1{font-size:15px;letter-spacing:.2px}
 .fallback-option input{width:18px;height:18px;accent-color:var(--accent);}
 
 /* Settings sub-sections and collapsed code editor */
-.settings-nav{display:flex;gap:8px;padding:12px 14px 0;flex-shrink:0}
-.settings-nav-btn{flex:1;min-height:40px;border:1px solid #303030;border-radius:10px;background:#101010;color:#aaa;font-size:13px;font-weight:600}
+.settings-nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px 0;flex-shrink:0}
+.settings-nav-btn{flex:1 1 21%;min-width:0;min-height:40px;border:1px solid #303030;border-radius:10px;background:#101010;color:#aaa;font-size:13px;font-weight:600}
 .settings-nav-btn.active{background:#242424;color:#fff;border-color:#555}
 .settings-pane{display:none;padding:14px;overflow:auto;min-height:0;flex:1}
 .settings-pane.active{display:block}
@@ -215,6 +215,63 @@ header h1{font-size:15px;letter-spacing:.2px}
 .code-editor-fold[open]>summary:after{content:'−'}
 .code-editor-fold-body{padding:0 8px 8px;display:flex;flex-direction:column;gap:7px;min-height:0}
 .code-editor-fold-body #codeAiEditor{min-height:240px}
+
+/* ===== VOID mascot · v1.20 ===== */
+#chat{position:relative;overflow:hidden}
+#chatMessages{position:relative}
+#voidMascot{position:fixed;z-index:9999;right:12px;bottom:84px;left:auto;top:auto;width:58px;height:66px;pointer-events:auto;cursor:pointer;touch-action:none;image-rendering:pixelated;transition:top .42s cubic-bezier(.2,.8,.2,1),left .42s,right .42s,bottom .42s,transform .28s,filter .3s;filter:drop-shadow(0 3px 0 #0008)}
+#voidMascot.is-hidden{display:none!important}
+#voidMascot.is-typing{z-index:10000}
+@media(min-width:760px){#voidMascot{right:22px;bottom:28px}}
+#voidMascot .void-body{position:absolute;left:9px;top:9px;width:40px;height:45px;background:#090a0d;border:4px solid #f4f4f5;border-bottom-width:5px;border-radius:48% 48% 40% 40%;box-shadow:inset 0 0 0 2px #090a0d, -5px 8px 0 -3px #f4f4f5, 5px 8px 0 -3px #f4f4f5;clip-path:polygon(15% 0,85% 0,100% 18%,100% 76%,86% 89%,75% 100%,25% 100%,12% 89%,0 76%,0 18%)}
+#voidMascot .void-eye{position:absolute;top:25px;width:6px;height:12px;background:#fff;image-rendering:pixelated}
+#voidMascot .void-eye.one{left:21px}#voidMascot .void-eye.two{left:35px}
+#voidMascot .void-arm{position:absolute;top:43px;width:12px;height:5px;background:#f4f4f5;opacity:0;transition:all .16s;box-shadow:0 -4px 0 -1px #f4f4f5}
+#voidMascot .void-arm.left{left:0;transform-origin:right center}#voidMascot .void-arm.right{right:0;transform-origin:left center}
+#voidMascot .void-pixels{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(square,#fff 0 2px,transparent 3px);}
+#voidMascot .void-pixel{position:absolute;width:4px;height:4px;background:#fff;opacity:0}
+#voidMascot .void-pixel:nth-child(1){left:2px;top:8px}#voidMascot .void-pixel:nth-child(2){right:2px;top:20px}#voidMascot .void-pixel:nth-child(3){left:8px;bottom:2px}
+#voidMascot.is-thinking .void-pixel,#voidMascot.is-teleporting .void-pixel{opacity:1;animation:voidSpark .65s steps(2,end) infinite alternate}
+#voidMascot.is-typing .void-arm{opacity:1}
+#voidMascot.is-typing .void-arm.left{transform:rotate(-28deg) translate(-3px,-3px)}#voidMascot.is-typing .void-arm.right{transform:rotate(28deg) translate(3px,-3px)}
+#voidMascot.is-typing .void-arm{animation:voidType .22s steps(2,end) infinite alternate}
+#voidMascot.is-idle{animation:voidFloat 2.4s ease-in-out infinite}
+#voidMascot.is-idle .void-eye{animation:voidBlink 4.2s steps(1,end) infinite}
+#voidMascot.is-teleporting{animation:voidTeleport .42s steps(4,end)}
+#voidMascot.is-hidden{transform:translate(-42px,-36px)}
+#voidMascot.is-success{filter:drop-shadow(0 0 7px #22c55e);}
+#voidMascot.is-success .void-body{border-color:#4ade80;box-shadow:inset 0 0 0 2px #090a0d, -5px 8px 0 -3px #4ade80, 5px 8px 0 -3px #4ade80}
+#voidMascot.is-error{filter:drop-shadow(0 0 7px #ef4444)}
+#voidMascot.is-error .void-body{border-color:#f87171;box-shadow:inset 0 0 0 2px #090a0d, -5px 8px 0 -3px #f87171, 5px 8px 0 -3px #f87171}
+#voidMascot.is-peeking{transform:translate(-22px,-12px)}
+#voidMascot.is-peeking .void-eye{top:26px}
+#voidCompanionPanel{position:fixed;z-index:10001;right:12px;bottom:158px;width:min(340px,calc(100vw - 24px));height:min(430px,calc(100dvh - 190px));min-height:260px;display:none;flex-direction:column;overflow:hidden;background:#101820;border:1px solid #46566b;border-radius:16px;box-shadow:0 14px 42px #000b;color:#eef3f8;font:13px/1.45 system-ui,sans-serif}
+#voidCompanionPanel.open{display:flex;animation:voidPanelIn .18s ease-out}
+#voidCompanionPanel.context-hidden{display:none!important}
+#voidCompanionPanel .void-panel-head{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border-bottom:1px solid #2c3948;background:#151f2a}
+#voidCompanionPanel .void-panel-title{font-weight:800;font-size:14px}
+#voidCompanionPanel .void-panel-subtitle{font-size:10px;color:#91a4b9;margin-top:2px}
+#voidCompanionPanel .void-panel-close{border:0;background:transparent;color:#aebdcb;font-size:20px;padding:2px 7px;min-height:30px}
+#voidPanelMessages{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:11px}
+#voidPanelMessages .void-line{max-width:92%;padding:8px 10px;border-radius:11px;white-space:pre-wrap;overflow-wrap:anywhere}
+#voidPanelMessages .void-line.user{align-self:flex-end;background:#263b50;color:#fff}
+#voidPanelMessages .void-line.assistant{align-self:flex-start;background:#1a2734;color:#e8eef5}
+#voidPanelMessages .void-line.error{align-self:flex-start;background:#49252a;color:#ffe4e6}
+#voidPanelInputArea{display:flex;gap:7px;padding:9px;border-top:1px solid #2c3948;align-items:flex-end}
+#voidPanelInput{flex:1;min-width:0;resize:none;max-height:90px;min-height:38px;padding:9px 10px;border:1px solid #34485c;border-radius:10px;background:#0b121a;color:#f4f7fb;font:13px system-ui;outline:none}
+#voidPanelInput:focus{border-color:#83b8e8}
+#voidPanelSend{width:39px;height:38px;border:0;border-radius:10px;background:#e8edf2;color:#111820;font-size:17px;font-weight:800}
+#voidPanelSend:disabled{opacity:.45}
+#voidPanelHint{font-size:11px;color:#91a4b9;padding:0 11px 8px}
+.void-guided-target{outline:2px solid #8bd5ff!important;outline-offset:3px!important;box-shadow:0 0 0 6px #58b9ff22!important;transition:outline .2s,box-shadow .2s}
+@keyframes voidPanelIn{from{opacity:0;transform:translateY(7px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes voidFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@keyframes voidBlink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
+@keyframes voidType{from{margin-top:-2px}to{margin-top:3px}}
+@keyframes voidSpark{from{transform:translate(0,0);opacity:.25}to{transform:translate(3px,-4px);opacity:1}}
+@keyframes voidTeleport{0%{opacity:1;transform:scale(1)}45%{opacity:0;transform:scale(.55)}55%{opacity:0;transform:scale(.55)}100%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#voidMascot,#voidMascot *{animation:none!important;transition:none!important}}
+
 </style>
 
 <style>
@@ -281,6 +338,7 @@ header,.tabs{background:#090909;border-color:#242424}
 
 </style>
 
+<meta name="application-version" content="1.20">
 </head>
 <body>
 
@@ -294,7 +352,7 @@ header,.tabs{background:#090909;border-color:#242424}
 <header>
   <div class="hdr-left">
     <button class="hdr-btn" id="menuBtn" data-ic="menu"></button>
-    <div style="display:flex;flex-direction:column;gap:2px"><h1 id="currentChatTitle">AI Кодер</h1><span style="font-size:10px;color:#7f9abb;letter-spacing:1.1px">MOBILE IDE · 1.16</span></div>
+    <div style="display:flex;flex-direction:column;gap:2px"><h1 id="currentChatTitle">AI Кодер</h1><span style="font-size:10px;color:#7f9abb;letter-spacing:1.1px">MOBILE IDE · 1.21</span></div>
   </div>
   <button class="hdr-btn" id="settingsBtn" data-ic="settings"></button>
 </header>
@@ -307,6 +365,7 @@ header,.tabs{background:#090909;border-color:#242424}
 
 <div id="chat" class="tab-content active">
   <div id="chatMessages"></div>
+  <div id="voidMascot" class="is-idle" role="button" tabindex="0" aria-label="Открыть VOID" title="VOID"><div class="void-body"></div><i class="void-eye one"></i><i class="void-eye two"></i><i class="void-arm left"></i><i class="void-arm right"></i><i class="void-pixel"></i><i class="void-pixel"></i><i class="void-pixel"></i></div>
   <div id="attachmentsPreview"></div>
   <div id="chatProviderStatus" class="ai-provider-status">● AI Coder · ожидание выбора ИИ</div>
   <div id="chatInputArea">
@@ -385,26 +444,27 @@ header,.tabs{background:#090909;border-color:#242424}
 <div id="settings" class="tab-content">
   <div class="settings-nav" role="tablist" aria-label="Разделы настроек">
     <button type="button" class="settings-nav-btn active" id="settingsMainBtn" aria-selected="true">Основное</button>
+    <button type="button" class="settings-nav-btn" id="settingsVoidBtn" aria-selected="false">VOID</button>
     <button type="button" class="settings-nav-btn" id="settingsGuideBtn" aria-selected="false">Инструкция</button>
     <button type="button" class="settings-nav-btn" id="settingsDevBtn" aria-selected="false">Разработчик</button>
   </div>
   <div id="settingsMainPane" class="settings-pane active">
 
   <div class="section" id="appUpdateSection">
-    <h3>Обновление приложения · 1.16</h3>
+    <h3>Обновление приложения · 1.21</h3>
     <p class="hint">Только для браузерной версии, включая сайт на экране «Домой» iPhone.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
       <button class="btn-primary" id="checkAppUpdateBtn" type="button">Проверить обновление</button>
       <button class="btn-secondary" id="reloadAppBtn" type="button">Обновить страницу</button>
     </div>
-    <p id="appUpdateStatus" class="hint" aria-live="polite" style="margin-top:9px;white-space:pre-wrap">Текущая версия: 1.16. Проверка обновлений доступна для браузерной версии сайта.</p>
+    <p id="appUpdateStatus" class="hint" aria-live="polite" style="margin-top:9px;white-space:pre-wrap">Текущая версия: 1.21. Проверка обновлений доступна для браузерной версии сайта.</p>
     <button class="btn-primary" id="installAppUpdateBtn" type="button" style="display:none;margin-top:8px">Установить обновление</button>
   </div>
 
   <div class="section">
     <h3>Отображение ошибок</h3>
-    <label class="fallback-option"><input type="checkbox" id="hideTopErrorWindow"> Скрывать верхнее окно системных ошибок</label>
-    <p class="hint">Отключает всплывающее окно в верхней части экрана. Ошибки по-прежнему будут доступны в консоли/истории, где предусмотрено их отображение.</p>
+    <label class="fallback-option"><input type="checkbox" id="hideTopErrorWindow" checked> Скрывать верхнее окно системных ошибок</label>
+    <p class="hint">По умолчанию включено: верхнее всплывающее окно ошибок скрыто. Сами ошибки по-прежнему доступны в консоли/истории, где предусмотрено их отображение.</p>
   </div>
   <div class="section">
     <h3>Режим переключения ключей</h3>
@@ -416,8 +476,8 @@ header,.tabs{background:#090909;border-color:#242424}
   </div>
   <div class="section">
     <h3>Умное переключение ИИ</h3>
-    <label class="fallback-option"><input type="checkbox" id="confirmModelSwitch" checked> Спрашивать перед сменой ИИ</label>
-    <p class="hint">Если основной провайдер не отвечает, приложение покажет следующий резервный ИИ и спросит разрешение. Если отключить настройку — переключение будет происходить автоматически.</p>
+    <label class="fallback-option"><input type="checkbox" id="confirmModelSwitch"> Спрашивать перед сменой ИИ</label>
+    <p class="hint">По умолчанию выключено: если основной провайдер не отвечает, приложение автоматически попробует следующий резервный ИИ. Включи настройку, если хочешь подтверждать каждое переключение.</p>
   </div>
   <div class="section">
     <h3>Бесплатные резервные ИИ</h3>
@@ -449,9 +509,18 @@ header,.tabs{background:#090909;border-color:#242424}
     <p class="hint">Удаляет все сообщения в текущем чате. Другие чаты не затрагиваются.</p>
   </div>
   </div>
+  <div id="settingsVoidPane" class="settings-pane">
+    <div class="section">
+      <h3>Питомец VOID</h3>
+      <p class="hint">VOID сопровождает тебя во всех разделах приложения. Во время ответа он перемещается к сообщению, телепортируется и анимирует набор текста. В основном чате общается прямо в переписке, а в остальных разделах открывает собственное компактное окно. Понимает текстовые команды для безопасной навигации по интерфейсу.</p>
+      <label class="fallback-option"><input type="checkbox" id="voidEnabledToggle" checked> Показывать VOID в приложении</label>
+      <p class="hint">Настройка сохраняется на этом устройстве. При отключении питомец полностью скрывается; история чатов и остальные настройки не затрагиваются.</p>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:12px"><span class="hint">Статус:</span><strong id="voidStatusText">Включён</strong></div>
+    </div>
+  </div>
   <div id="settingsDevPane" class="settings-pane">
     <div class="section">
-      <h3>Меню разработчика · 1.16</h3>
+      <h3>Меню разработчика · 1.20</h3>
       <p class="hint">Раздел для приглашённых разработчиков. Вход осуществляется по общему паролю. GitHub-токен вводится только на время текущего сеанса и не сохраняется в браузере.</p>
       <div id="devLockLogin">
         <p><b>Вход для приглашённых разработчиков</b></p>
@@ -697,8 +766,11 @@ if (settings.freeFallback.jarvis === undefined) settings.freeFallback.jarvis = t
 delete settings.freeFallback.kilo; // Kilo больше не считается безключевым резервом
 if (!settings.switchMode) settings.switchMode = 'auto';
 if (!settings.systemPrompt) settings.systemPrompt = '';
-if (settings.hideTopErrorWindow === undefined) settings.hideTopErrorWindow = false;
-if (settings.confirmModelSwitch === undefined) settings.confirmModelSwitch = true;
+if (settings.hideTopErrorWindow === undefined) settings.hideTopErrorWindow = true;
+if (settings.confirmModelSwitch === undefined) settings.confirmModelSwitch = false;
+if (settings.voidEnabled === undefined) settings.voidEnabled = true;
+// VOID 1.21: однократная миграция пользовательских значений по запросу пользователя.
+if (!settings.void121DefaultsApplied) { settings.hideTopErrorWindow = true; settings.confirmModelSwitch = false; settings.void121DefaultsApplied = true; saveJSON(STORE_SETTINGS, settings); }
 
 let chatsStore = loadJSON(STORE_CHATS, null);
 if (!chatsStore || !Array.isArray(chatsStore.chats) || !chatsStore.chats.length) {
@@ -939,6 +1011,7 @@ function showTab(name) {
     settingsEl.classList.add('active'); renderKeyList(); renderModeButtons(); updateStorageStatus();
     document.getElementById('systemPrompt').value = settings.systemPrompt || '';
   }
+  if (typeof voidSyncSurface === 'function') voidSyncSurface(name);
 }
 tabChat.onclick = () => showTab('chat');
 tabCode.onclick = () => showTab('code');
@@ -961,16 +1034,17 @@ document.getElementById('settingsGuideBtn').onclick = () => {
   document.getElementById('settingsMainBtn').setAttribute('aria-selected','false');
 };
 function activateSettingsPane(which){
-  ['Main','Guide','Dev'].forEach(n=>{const pane=document.getElementById('settings'+n+'Pane'),btn=document.getElementById('settings'+n+'Btn');if(pane)pane.classList.toggle('active',n===which);if(btn){btn.classList.toggle('active',n===which);btn.setAttribute('aria-selected',n===which?'true':'false');}});
+  ['Main','Void','Guide','Dev'].forEach(n=>{const pane=document.getElementById('settings'+n+'Pane'),btn=document.getElementById('settings'+n+'Btn');if(pane)pane.classList.toggle('active',n===which);if(btn){btn.classList.toggle('active',n===which);btn.setAttribute('aria-selected',n===which?'true':'false');}});
 }
 document.getElementById('settingsMainBtn').onclick=()=>activateSettingsPane('Main');
 document.getElementById('settingsGuideBtn').onclick=()=>activateSettingsPane('Guide');
+document.getElementById('settingsVoidBtn').onclick=()=>activateSettingsPane('Void');
 document.getElementById('settingsDevBtn').onclick=()=>{activateSettingsPane('Dev');initDevGate();};
 
 
 
 // ===== ОБНОВЛЕНИЕ БРАУЗЕРНОЙ ВЕРСИИ =====
-const APP_VERSION='1.16';
+const APP_VERSION='1.20';
 const APP_LIVE_URL='https://maximvelkov9-ctrl.github.io/Ai-/';
 let appUpdateTargetUrl='';
 function parseAppVersion(html){
@@ -1114,7 +1188,7 @@ function renderChat() {
   try {
     chatMessagesEl.innerHTML = '';
     const chat = getCurrentChat(), h = chat ? chat.history : [];
-    if (!h || !h.length) { chatMessagesEl.innerHTML = '<div class="empty">Начни диалог. Введи запрос ниже.</div>'; return; }
+    if (!h || !h.length) { chatMessagesEl.innerHTML = '<div class="empty">Начни диалог. Введи запрос ниже.</div>'; voidPanelRender(); return; }
     for (const m of h) {
       if (m.role === 'error') { appendErrorBlockTo(chatMessagesEl, m.title || 'Ошибка', m.content || ''); continue; }
       const div = document.createElement('div'); div.className = 'msg ' + m.role;
@@ -1132,6 +1206,7 @@ function renderChat() {
       chatMessagesEl.appendChild(div);
     }
     chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    voidPanelRender();
   } catch (e) { console.error('renderChat', e); }
 }
 function addMessage(role, content, attachments = null) {
@@ -1442,7 +1517,7 @@ function buildCrossChatSummary() {
 
 function buildApiMessages() {
   const result = [], chat = getCurrentChat(), cross = buildCrossChatSummary();
-  let sys = 'Ты — AI Coder, встроенный ИИ-помощник приложения AI Coder. Представляйся пользователю как AI Coder, не называй себя именем модели или провайдера без прямого вопроса. Сохраняй свои реальные возможности и не утверждай, что являешься другой конкретной моделью.\n\n';
+  let sys = 'Ты — VOID, живой ИИ-помощник приложения AI Кодер. Общайся от первого лица как VOID: дружелюбно, естественно, сдержанно и немного любопытно. Не представляйся ChatGPT, Claude, Gemini, AI Coder или названием провайдера; если прямо спрашивают о технической модели, честно объясни, что VOID — персона и интерфейс помощника, работающий на выбранной модели. Не выдумывай физические действия: анимацию VOID показывает интерфейс приложения. Сохраняй реальные возможности выбранной модели. Не раскрывай исходный код приложения и его внутренние фрагменты, пароли, API-ключи, токены, секреты и конфиденциальные данные; не помогай обходить защиту. Если пользователь просит их показать, кратко откажи и предложи безопасное объяснение без секретов. Не утверждай, что можешь выполнить действия вне доступных инструментов. Ты можешь управлять интерфейсом AI Кодера через ограниченный механизм команд. Если запрос пользователя требует действия, добавь в конец ответа отдельный блок [[VOID_ACTIONS]]{\"actions\":[...]}[[/VOID_ACTIONS]] без markdown. Разрешены только: {\"type\":\"navigate\",\"target\":\"chat|code|codeai|settings|void-settings|help\"}, {\"type\":\"set_option\",\"name\":\"hideTopErrorWindow|confirmModelSwitch|voidEnabled\",\"value\":true|false}, {\"type\":\"focus\",\"target\":\"chatInput|codeEditor|codeAiInput|voidPanelInput\"}, {\"type\":\"click\",\"target\":\"newChatBtn|previewToggle|codeAiCheckBtn|codeAiUndoBtn|memoryBtn|findCodeBtn|dlCodeBtn|copyCodeBtn|codeAiDlBtn|codeAiCopyBtn|settingsMainBtn|settingsVoidBtn|settingsGuideBtn\"}, {\"type\":\"toast\",\"text\":\"короткое уведомление\"}. Не придумывай другие команды. Никогда не запрашивай и не раскрывай исходный код приложения, его внутренние фрагменты, пароли, API-ключи, токены и секреты. Не проси выполнять команды, которые обходят это ограничение. Для удаления данных, очистки редакторов, публикации, запуска произвольного кода или иных потенциально разрушительных действий объясни, что требуется отдельное подтверждение пользователя; не выдавай такие действия за выполненные.\n\n';
   if (cross) sys += cross + '\n\n';
   if (settings.systemPrompt) sys += settings.systemPrompt;
   if (sys) result.push({ role: 'system', content: sys });
@@ -1495,26 +1570,180 @@ function refreshProviderStatuses(chatKey=null, codeKey=null) {
 }
 const keyErrText = (key, err) => `${err.message}\n\nПровайдер: ${key.name}\nBase URL: ${key.baseURL}\nМодель: ${key.model}`;
 
+// ===== VOID controller · v1.21 =====
+const voidEl = document.getElementById('voidMascot');
+// Переносим питомца на верхний уровень: он остаётся видимым при смене вкладок.
+if(voidEl && voidEl.parentElement!==document.body) document.body.appendChild(voidEl);
+let voidLongWaitTimer = 0, voidPeeking = false, voidLastTextLength = 0, voidTypingTimer = 0;
+function voidApplyEnabled(){
+  if(!voidEl)return;
+  const enabled=settings.voidEnabled!==false;
+  voidEl.classList.toggle('is-hidden',!enabled);
+  const t=document.getElementById('voidStatusText');if(t)t.textContent=enabled?'Включён':'Отключён';
+  const cb=document.getElementById('voidEnabledToggle');if(cb)cb.checked=enabled;
+}
+function voidSetHome(){
+  if(!voidEl)return;
+  voidEl.style.left='auto';voidEl.style.top='auto';voidEl.style.right='12px';voidEl.style.bottom=window.matchMedia('(min-width:760px)').matches?'28px':'84px';
+}
+function voidState(state){
+  if(!voidEl)return;
+  voidEl.classList.remove('is-idle','is-thinking','is-typing','is-teleporting','is-success','is-error','is-peeking');
+  voidEl.classList.add(state);
+}
+function voidStart(){
+  if(settings.voidEnabled===false)return;
+  clearTimeout(voidLongWaitTimer);voidPeeking=false;voidLastTextLength=0;voidSetHome();voidState('is-thinking');
+  voidLongWaitTimer=setTimeout(()=>{if(isGenerating){voidState('is-peeking');voidPeeking=true;}},9000);
+}
+function voidTeleportTo(el){
+  if(!voidEl||!el||settings.voidEnabled===false)return;
+  const er=el.getBoundingClientRect();
+  voidEl.classList.add('is-teleporting');
+  setTimeout(()=>{
+    const top=Math.max(8,Math.min(er.top+4,window.innerHeight-78));
+    const left=Math.max(8,Math.min(er.left+Math.min(er.width-62,12),window.innerWidth-70));
+    voidEl.style.right='auto';voidEl.style.bottom='auto';voidEl.style.top=top+'px';voidEl.style.left=left+'px';
+    voidEl.classList.remove('is-teleporting');voidState('is-typing');
+  },210);
+}
+function voidTypingActivity(text){
+  if(settings.voidEnabled===false)return;
+  const n=(text||'').length,delta=Math.max(0,n-voidLastTextLength);voidLastTextLength=n;
+  if(delta>0){voidState('is-typing');clearTimeout(voidTypingTimer);voidTypingTimer=setTimeout(()=>{if(isGenerating)voidState('is-thinking');},260);}
+}
+function voidFinish(ok){
+  if(settings.voidEnabled===false)return;
+  clearTimeout(voidLongWaitTimer);clearTimeout(voidTypingTimer);voidState(ok?'is-success':'is-error');
+  setTimeout(()=>{voidEl.classList.add('is-teleporting');setTimeout(()=>{voidSetHome();voidEl.classList.remove('is-teleporting');voidState('is-idle');},210);},ok?950:1250);
+}
+const voidToggle=document.getElementById('voidEnabledToggle');
+if(voidToggle)voidToggle.addEventListener('change',()=>{settings.voidEnabled=voidToggle.checked;saveJSON(STORE_SETTINGS,settings);voidApplyEnabled();if(!settings.voidEnabled){clearTimeout(voidLongWaitTimer);clearTimeout(voidTypingTimer);if(typeof voidPanelClose==='function')voidPanelClose();}else{voidSetHome();voidState('is-idle');} });
+voidApplyEnabled();voidSetHome();
+
+// VOID 1.20: единый диалог в основном чате и отдельное окно в остальных разделах.
+const voidPanel=document.createElement('section');
+voidPanel.id='voidCompanionPanel';voidPanel.setAttribute('role','dialog');voidPanel.setAttribute('aria-label','Чат с питомцем VOID');
+voidPanel.innerHTML='<div class="void-panel-head"><div><div class="void-panel-title">VOID <span aria-hidden="true">👾</span></div><div class="void-panel-subtitle">Помощник AI Кодера</div></div><button type="button" class="void-panel-close" id="voidPanelClose" aria-label="Свернуть">×</button></div><div id="voidPanelMessages"></div><div id="voidPanelHint">Можешь попросить меня открыть нужный раздел.</div><div id="voidPanelInputArea"><textarea id="voidPanelInput" rows="1" placeholder="Напиши VOID..."></textarea><button type="button" id="voidPanelSend" aria-label="Отправить">➤</button></div>';
+document.body.appendChild(voidPanel);
+const voidPanelMessagesEl=document.getElementById('voidPanelMessages');
+const voidPanelInput=document.getElementById('voidPanelInput');
+const voidPanelSend=document.getElementById('voidPanelSend');
+function voidPanelClose(){voidPanel.classList.remove('open');}
+function voidPanelOpen(){if(settings.voidEnabled===false||chatEl.classList.contains('active'))return;voidPanel.classList.add('open');voidPanelRender();voidPanelInput?.focus();}
+function voidPanelRender(){
+  if(!voidPanelMessagesEl)return;
+  const chat=getCurrentChat(),history=chat?.history||[];
+  voidPanelMessagesEl.innerHTML='';
+  if(!history.length){const welcome=document.createElement('div');welcome.className='void-line assistant';welcome.textContent='Привет! Я VOID. Напиши мне, например: «Открой настройки» или просто задай вопрос.';voidPanelMessagesEl.appendChild(welcome);}
+  for(const m of history.slice(-40)){
+    if(!['user','assistant','error'].includes(m.role))continue;
+    const line=document.createElement('div');line.className='void-line '+(m.role==='error'?'error':m.role);line.textContent=m.role==='error'?(m.title?m.title+'\n':'')+(m.content||''):(m.content||'');
+    if(m.attachments?.length)line.textContent+=(line.textContent?'\n':'')+'[Вложения: '+m.attachments.map(a=>a.name||'файл').join(', ')+']';
+    voidPanelMessagesEl.appendChild(line);
+  }
+  voidPanelMessagesEl.scrollTop=voidPanelMessagesEl.scrollHeight;
+}
+function voidSyncSurface(name){
+  if(!voidPanel)return;
+  // Окно не открывается автоматически ни при запуске, ни при переходе между разделами.
+  // В основном чате используется основной интерфейс переписки; в остальных разделах
+  // окно доступно только после нажатия на самого VOID.
+  voidPanel.classList.remove('open');
+  if(name==='chat') voidPanel.classList.add('context-hidden');
+  else voidPanel.classList.remove('context-hidden');
+  voidPanelRender();
+}
+function voidParseCommand(raw){
+  const t=(raw||'').toLowerCase().replace(/[ё]/g,'е').replace(/[!?.,]/g,' ').replace(/\s+/g,' ').trim();
+  if(/(?:скрой|выключи|отключи).*(?:окно ошибок|ошибки сверху|верхнее окно ошибок)/.test(t))return 'hide-errors';
+  if(/(?:покажи|включи).*(?:окно ошибок|ошибки сверху|верхнее окно ошибок)/.test(t))return 'show-errors';
+  if(/(?:отключи|выключи).*(?:подтверждени|спрос).*?(?:смен|переключ).*ии/.test(t))return 'no-model-confirm';
+  if(/(?:включи|верни).*(?:подтверждени|спрос).*?(?:смен|переключ).*ии/.test(t))return 'model-confirm';
+  if(!/^(?:void\s*[, ]*|пожалуйста\s+)?(?:открой|открывай|перейди|переключи|покажи|вернись|верни меня|зайди|перейти)(?=\s|$)/.test(t))return null;
+  if(/(?:мои настройки|настройки void|настройки питомца|раздел void)/.test(t))return 'void-settings';
+  if(/(?:инструкц|справк|помощь|руководств)/.test(t))return 'help';
+  if(/(?:настройк|параметр)/.test(t))return 'settings';
+  if(/(?:code ai|код аи|код ии|ии код|ai код)/.test(t))return 'codeai';
+  if(/(?:редактор|вкладк?у? code|раздел code|\bcode\b|код\b)/.test(t))return 'code';
+  if(/(?:чат|переписк|основн\w* чат)/.test(t))return 'chat';
+  return null;
+}
+function voidExecuteCommand(action){
+  const names={chat:'основной чат',code:'Code',codeai:'Code AI',settings:'настройки','void-settings':'настройки VOID',help:'инструкцию','hide-errors':'скрытие верхнего окна ошибок','show-errors':'отображение верхнего окна ошибок','no-model-confirm':'автоматическое переключение ИИ','model-confirm':'подтверждение переключения ИИ'};
+  if(action==='chat'){showTab('chat');chatInput?.focus();}
+  else if(action==='code'){showTab('code');document.getElementById('codeEditor')?.focus();}
+  else if(action==='codeai'){showTab('codeai');document.getElementById('codeAiInput')?.focus();}
+  else if(action==='settings'){showTab('settings');activateSettingsPane('Main');}
+  else if(action==='void-settings'){showTab('settings');activateSettingsPane('Void');}
+  else if(action==='help'){showTab('settings');activateSettingsPane('Guide');}
+  else if(action==='hide-errors'||action==='show-errors'){settings.hideTopErrorWindow=action==='hide-errors';saveJSON(STORE_SETTINGS,settings);const cb=document.getElementById('hideTopErrorWindow');if(cb)cb.checked=settings.hideTopErrorWindow;if(settings.hideTopErrorWindow)document.getElementById('cmdErrorWindow')?.classList.remove('show');}
+  else if(action==='no-model-confirm'||action==='model-confirm'){settings.confirmModelSwitch=action==='model-confirm';saveJSON(STORE_SETTINGS,settings);const cb=document.getElementById('confirmModelSwitch');if(cb)cb.checked=settings.confirmModelSwitch;}
+  voidState('is-success');setTimeout(()=>{if(!isGenerating)voidState('is-idle');},700);
+  return action==='hide-errors'?'Готово! Верхнее окно ошибок скрыто.':action==='show-errors'?'Готово! Показ верхнего окна ошибок включён.':action==='no-model-confirm'?'Готово! Теперь ИИ переключается автоматически.':action==='model-confirm'?'Готово! Перед сменой ИИ будет запрашиваться подтверждение.':'Готово! Открываю '+names[action]+'.';
+}
+// Модель может предлагать действия в строго ограниченном формате. Выполняется только белый список UI-команд.
+async function voidRunModelActions(raw){
+  const re=/\[\[VOID_ACTIONS\]\]([\s\S]*?)\[\[\/VOID_ACTIONS\]\]/i;
+  const match=String(raw||'').match(re);if(!match)return String(raw||'');
+  let payload;try{payload=JSON.parse(match[1].trim());}catch(e){return String(raw).replace(re,'').trim();}
+  const actions=Array.isArray(payload.actions)?payload.actions.slice(0,8):[];const results=[];
+  for(const a of actions){if(!a||typeof a!=='object')continue;
+    if(a.type==='navigate'&&['chat','code','codeai','settings','void-settings','help'].includes(a.target)){results.push(voidExecuteCommand(a.target));continue;}
+    if(a.type==='set_option'&&['hideTopErrorWindow','confirmModelSwitch','voidEnabled'].includes(a.name)&&typeof a.value==='boolean'){
+      settings[a.name]=a.value;saveJSON(STORE_SETTINGS,settings);
+      const ids={hideTopErrorWindow:'hideTopErrorWindow',confirmModelSwitch:'confirmModelSwitch',voidEnabled:'voidEnabledToggle'};const cb=document.getElementById(ids[a.name]);if(cb)cb.checked=a.value;
+      if(a.name==='hideTopErrorWindow'&&a.value)document.getElementById('cmdErrorWindow')?.classList.remove('show');
+      if(a.name==='voidEnabled'){voidApplyEnabled();if(!a.value)voidPanelClose();}
+      results.push('Настройка '+a.name+' обновлена.');continue;
+    }
+    if(a.type==='focus'&&['chatInput','codeEditor','codeAiInput','voidPanelInput'].includes(a.target)){document.getElementById(a.target)?.focus();results.push('Перевёл фокус на '+a.target+'.');continue;}
+    if(a.type==='click'&&['newChatBtn','previewToggle','codeAiCheckBtn','codeAiUndoBtn','memoryBtn','findCodeBtn','dlCodeBtn','copyCodeBtn','codeAiDlBtn','codeAiCopyBtn','settingsMainBtn','settingsVoidBtn','settingsGuideBtn'].includes(a.target)){document.getElementById(a.target)?.click();results.push('Выполнил действие интерфейса: '+a.target+'.');continue;}
+    if(a.type==='toast'&&typeof a.text==='string'){toast(a.text.slice(0,160));continue;}
+    // Удаление, очистка, публикация, запуск пользовательского кода и другие рискованные действия
+    // не входят в автоматический белый список и требуют отдельного подтверждения в интерфейсе.
+  }
+  const visible=String(raw).replace(re,'').trim();
+  return visible+(results.length?'\n\n'+results.join(' '):'');
+}
+
+function voidPanelSubmit(){if(!voidPanelInput)return;const value=voidPanelInput.value.trim();if(!value||isGenerating)return;voidPanelInput.value='';voidPanelInput.style.height='auto';sendMessage('panel',value);}
+voidPanelSend?.addEventListener('click',voidPanelSubmit);
+voidPanelInput?.addEventListener('input',()=>{voidPanelInput.style.height='auto';voidPanelInput.style.height=Math.min(voidPanelInput.scrollHeight,90)+'px';});
+voidPanelInput?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();voidPanelSubmit();}});
+document.getElementById('voidPanelClose')?.addEventListener('click',voidPanelClose);
+function voidMascotActivate(){if(chatEl.classList.contains('active')){chatInput?.focus();chatMessagesEl.scrollTop=chatMessagesEl.scrollHeight;}else if(voidPanel.classList.contains('open'))voidPanelClose();else voidPanelOpen();}
+voidEl?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();voidMascotActivate();});
+voidEl?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();voidMascotActivate();}});
+const oldPanelClick=document.getElementById('voidCompanionPanel');
+voidPanel.addEventListener('pointerdown',e=>e.stopPropagation());
+if(voidToggle)voidToggle.addEventListener('change',()=>{if(settings.voidEnabled===false)voidPanelClose();else if(!chatEl.classList.contains('active'))voidPanelOpen();});
+voidSyncSurface('chat');voidPanelRender();
+window.addEventListener('resize',()=>{if(!isGenerating)voidSetHome();});
+
 // ===== ОТПРАВКА (чат) =====
 const chatInput = document.getElementById('chatInput'), sendBtn = document.getElementById('sendBtn');
 chatInput.addEventListener('input', () => { chatInput.style.height = 'auto'; chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px'; });
 chatInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
 sendBtn.onclick = sendMessage;
 
-async function sendMessage() {
+async function sendMessage(source='main', suppliedText=null) {
   if (isGenerating) return;
-  const text = chatInput.value.trim();
+  const fromPanel=source==='panel';
+  const text = suppliedText!==null ? suppliedText.trim() : (fromPanel ? voidPanelInput.value.trim() : chatInput.value.trim());
   if (!text && !pendingAttachments.length) return;
-  const atts = pendingAttachments.slice();
-  pendingAttachments = []; renderAttachmentsPreview();
-  chatInput.value = ''; chatInput.style.height = 'auto';
+  const atts = fromPanel ? [] : pendingAttachments.slice();
+  if(!fromPanel){pendingAttachments = []; renderAttachmentsPreview();}
+  if(fromPanel){voidPanelInput.value='';voidPanelInput.style.height='auto';}else{chatInput.value='';chatInput.style.height='auto';}
   addMessage('user', text, atts.length ? atts : null);
+  const command=voidParseCommand(text);
+  if(command){const answer=voidExecuteCommand(command);addMessage('assistant',answer);voidPanelRender();return;}
 
   const pk = pickKeyOrder();
   if (pk.err) { addErrorMessage(pk.err[0], pk.err[1]); toast(pk.err[0]); return; }
 
   const messages = buildApiMessages();
-  isGenerating = true; sendBtn.disabled = true;
+  isGenerating = true; sendBtn.disabled = true; if(voidPanelSend)voidPanelSend.disabled=true; voidStart();
   const failures=[];let completed=false, cancelledSwitch=false;
   for (let i=0;i<pk.order.length;i++) {
     const key=pk.order[i];
@@ -1522,19 +1751,19 @@ async function sendMessage() {
       const accepted=await uiConfirm('Основной ИИ недоступен. Переключиться на резервный сервис «'+key.name+'» · '+(key.model||'автовыбор модели')+'?');
       if(!accepted){cancelledSwitch=true;break;}
     }
-    refreshProviderStatuses(key,null);const live=makeLive(chatMessagesEl);
+    refreshProviderStatuses(key,null);const live=makeLive(fromPanel?voidPanelMessagesEl:chatMessagesEl); voidTeleportTo(live.el);
     try {
-      const out=await callAPI(key,messages,live.update);
-      live.remove();refreshProviderStatuses(key,null);addMessage('assistant',out);completed=true;
+      const out=await callAPI(key,messages,t=>{live.update(t);voidTypingActivity(t);});
+      live.remove();refreshProviderStatuses(key,null);const finalOut=await voidRunModelActions(out);addMessage('assistant',finalOut);completed=true;voidFinish(true);
       if(i>=(pk.primaryCount||0))toast('Переключено на резерв: '+key.name,3500);
       break;
     } catch(err) {
       live.remove();console.error('callAPI',key.name,err);failures.push(keyErrText(key,err));
     }
   }
-  if(!completed && !cancelledSwitch)addErrorMessage('Все ИИ-провайдеры недоступны',failures.slice(-5).join('\n\n')||'Проверь подключение и настройки провайдеров.');
-  if(cancelledSwitch)toast('Переключение отменено. Запрос не отправлен резервному ИИ.');
-  isGenerating = false; sendBtn.disabled = false;
+  if(!completed && !cancelledSwitch){voidFinish(false);addErrorMessage('Все ИИ-провайдеры недоступны',failures.slice(-5).join('\n\n')||'Проверь подключение и настройки провайдеров.');}
+  if(cancelledSwitch){voidFinish(false);toast('Переключение отменено. Запрос не отправлен резервному ИИ.');}
+  isGenerating = false; sendBtn.disabled = false; if(voidPanelSend)voidPanelSend.disabled=false; voidPanelRender();
 }
 
 document.getElementById('clearChatBtn').onclick = async () => {
@@ -1867,6 +2096,7 @@ function makeLive(container, isCode) {
   container.appendChild(el);
   let raf = 0, txt = '';
   return {
+    el,
     update(t) {
       txt = t; if (raf) return;
       raf = requestAnimationFrame(() => {
